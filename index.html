@@ -6,7 +6,7 @@
 <title>Hafazan map</title>
 <meta name="claude:search" content="A personal Quran memorization (hafazan) tracker showing all 114 surahs and 6,236 ayat on one screen. You select ayat and rate each range as not yet, vague, fair or strong, and a daily review list brings vague and overdue ranges back for revision. It looks like a progress heatmap with a juz ribbon, surah tiles and an ayah grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfaf6,#101513);--card:light-dark(#ffffff,#171e1b);--ink:light-dark(#14201b,#e8efe9);--mute:light-dark(#5d6b64,#9aaba2);--line:light-dark(#e3e2db,#26302c);
@@ -95,6 +95,30 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace;border
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1;pointer-events:auto}
 .toast button{background:none;border:0;color:var(--gold);font-weight:600;min-height:32px}
+/* Motivation band */
+.journey{background:light-dark(#eaf3ed,#121c17);border-bottom:1px solid var(--line);padding:18px 0}
+.jg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px 28px;align-items:start}
+.lab{font-size:13px;color:var(--mute);margin:0 0 4px;font-weight:500}
+.k{font:700 34px/1 Outfit,sans-serif}.k small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.gl{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
+.gbar{height:10px;border-radius:5px;background:var(--l0);overflow:hidden;margin-top:3px}.gbar i{display:block;height:100%;background:var(--gold)}
+.gbar i.ok{background:var(--l3)}
+.step{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);margin-top:8px}
+.step button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px;margin-top:4px}
+.cal i{border-radius:2px;background:var(--l0)}.cal i.a1{background:#b9dcc4}.cal i.a2{background:#7cc196}.cal i.a3{background:#2f9a68}.cal i.a4{background:#0f6a45}.cal i.t{outline:2px solid var(--gold);outline-offset:-1px}
+.txt{font-size:14px;margin:6px 0 0}
+.hadith{grid-column:1/-1;margin:0;font-size:15px;color:var(--ink)}.hadith cite{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px}
+/* Reader */
+.rd{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.rd .bar h3{font-size:18px;margin-right:auto}
+.ay{border-bottom:1px solid var(--line);padding:12px 0}
+.ay:last-child{border-bottom:0}
+.ah{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.ar{font:28px/2.1 "Amiri Quran",Amiri,"Scheherazade New","Noto Naskh Arabic",serif;direction:rtl;text-align:right;margin:4px 0}
+.bsm{font:24px/2 "Amiri Quran",serif;text-align:center;margin:4px 0 0}
+.tr{margin:0;font-size:15px;color:var(--mute)}
+.reveal{width:100%;min-height:64px;border:1px dashed var(--mute);border-radius:10px;background:var(--bg);margin:6px 0;font-size:14px;color:var(--mute)}
 footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -118,6 +142,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   <div class="juz" id="juz" aria-label="Progress by juz"></div>
  </div>
 </header>
+<section class="journey" aria-labelledby="jH"><div class="wrap"><h2 id="jH" class="lab" style="font:600 15px Outfit,sans-serif;color:var(--ink);margin-bottom:10px">Your journey</h2><div class="jg" id="jg"></div></div></section>
 <div class="banner" id="banner" hidden><div class="wrap"><span>You're looking at <b>sample progress</b>. Start fresh to track your own.</span><button id="fresh">Start fresh</button></div></div>
 <main class="wrap">
  <section aria-labelledby="mapH">
@@ -135,7 +160,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   </div>
   <div id="map"></div>
  </section>
- <aside id="panel" aria-live="polite"></aside>
+ <aside id="panel" aria-label="Details"></aside>
 </main>
 <footer class="wrap">Review spacing: vague every 2 days, fair every 7, strong every 21. Marking or rating ayat counts as reviewing them today.</footer>
 
@@ -164,19 +189,26 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 let S=new Uint8Array(TOTAL),R=new Uint16Array(TOTAL),sample=false,updated=0;
+// Daily activity: day -> [new ayat, ayat reviewed, ayat strengthened]
+let LOG={},PREF={goal:5,lang:'en',test:false};
 let view={o:'m',f:'all',surah:null,mode:'review'},sel=null,anchor=null,focusI=0,undo=[];
 
 // Status 0-3 per ayah; last review day (days since 2024-01-01, 0 = never)
 const isDue=(g,t=today())=>S[g]>0&&t-R[g]>=IV[S[g]];
-const ser=()=>({v:1,updated,s:Array.from(S).join(''),r:Array.from(R,x=>x.toString(36).padStart(3,'0')).join('')});
+const ser=()=>({v:1,updated,log:LOG,pref:PREF,s:Array.from(S).join(''),r:Array.from(R,x=>x.toString(36).padStart(3,'0')).join('')});
 const des=o=>{if(!o||o.v!==1||o.s.length!==TOTAL)return false;
- for(let i=0;i<TOTAL;i++){S[i]=+o.s[i]||0;R[i]=parseInt(o.r.substr(i*3,3),36)||0}updated=o.updated||0;return true};
+ for(let i=0;i<TOTAL;i++){S[i]=+o.s[i]||0;R[i]=parseInt(o.r.substr(i*3,3),36)||0}updated=o.updated||0;
+ LOG=o.log&&typeof o.log==='object'?o.log:{};PREF=Object.assign({goal:5,lang:'en',test:false},o.pref||{});return true};
+// Set one ayah and count it in today's log
+function setA(g,l,t,c){const o=S[g];S[g]=l;R[g]=l?t:0;if(!o&&l)c[0]++;if(l)c[1]++;if(o&&l>o)c[2]++}
+function logAdd(t,c){const e=LOG[t]||[0,0,0];LOG[t]=[e[0]+c[0],e[1]+c[1],e[2]+c[2]];const ks=Object.keys(LOG);if(ks.length>400)delete LOG[Math.min(...ks.map(Number))]}
 
 // Sample so the first screen shows how it works; never saved unless edited
-function makeSample(){S.fill(0);R.fill(0);const t=today();
+function makeSample(){S.fill(0);R.fill(0);LOG={};const t=today();
  const set=(s,a,b,l,ago)=>{for(let i=a;i<=b;i++){S[OFF[s-1]+i-1]=l;R[OFF[s-1]+i-1]=t-ago}};
  set(1,1,7,3,3);for(let s=93;s<=114;s++)set(s,1,N[s-1],3,(s*7)%22);
  for(let s=78;s<=92;s++)set(s,1,N[s-1],s%3?2:3,(s*5)%9);set(78,30,40,1,4);set(80,24,42,1,3);set(89,15,30,1,5);
+ for(let d=1;d<84;d++){const v=(d*37)%11;if(v>2&&d!==9&&d!==23)LOG[t-d]=[v%4,v*6,v%3]}
  set(67,1,20,2,4);set(67,21,30,1,3);set(18,1,10,3,25);set(36,1,40,1,1);set(36,41,83,0,0);set(2,1,5,3,10);set(2,255,255,3,30);set(2,285,286,2,6);
  sample=true}
 
@@ -194,8 +226,8 @@ async function cloud(){try{
  else if(!sample)saveNow();
 }catch(e){}}
 
-function snapshot(){undo.push({s:S.slice(),r:R.slice()});if(undo.length>40)undo.shift()}
-function doUndo(){const u=undo.pop();if(!u)return;S=u.s;R=u.r;save();renderAll();toast('Undone',false)}
+function snapshot(){undo.push({s:S.slice(),r:R.slice(),log:JSON.stringify(LOG)});if(undo.length>40)undo.shift()}
+function doUndo(){const u=undo.pop();if(!u)return;S=u.s;R=u.r;LOG=JSON.parse(u.log);save();renderAll();toast('Undone',false)}
 let tT;function toast(m,u=true){$('tmsg').textContent=m;$('undoBtn').hidden=!u;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),4000)}
 
 function counts(a,b,t=today()){const c=[0,0,0,0];let d=0;for(let g=a;g<b;g++){c[S[g]]++;if(isDue(g,t))d++}return{c,d}}
@@ -206,9 +238,39 @@ function renderTop(){const {c,d}=counts(0,TOTAL),m=c[1]+c[2]+c[3];
  $('pct').innerHTML=`${(m/TOTAL*100).toFixed(1)}%<small>${m.toLocaleString()} of 6,236 ayat memorized</small>`;
  $('stack').innerHTML=segs(c,TOTAL);
  $('legend').innerHTML=[3,2,1,0].map(l=>`<span style="--c:${CV[l]}">${LV[l]} ${c[l].toLocaleString()}</span>`).join('')+`<span style="--c:var(--due)">Due today ${d.toLocaleString()}</span>`;
- $('goReview').textContent=d?`Review today (${d})`:'Review today';
+ renderJourney();$('goReview').textContent=d?`Review today (${d})`:'Review today';
  $('juz').innerHTML=JS.map((a,j)=>{const b=j<29?JS[j+1]:TOTAL,cc=counts(a,b).c,p=(cc[1]+cc[2]+cc[3])/(b-a)*100;
   return `<button data-j="${j}" title="Juz ${j+1}: ${p.toFixed(0)}% memorized" aria-label="Juz ${j+1}, ${p.toFixed(0)} percent memorized"><i style="height:${p}%"></i><b>${j+1}</b></button>`}).join('')}
+
+const HADITH=[
+ ["Keep refreshing your memory of the Quran, for by Him in whose hand is my soul, it slips away more readily than camels from their tethers.","Sahih al-Bukhari and Muslim"],
+ ["The one who is skilled in the Quran is with the noble, righteous scribes; and the one who recites it and stumbles over it, finding it hard, has a double reward.","Sahih al-Bukhari and Muslim"],
+ ["Read the Quran, for it will come on the Day of Resurrection as an intercessor for its companions.","Sahih Muslim"]];
+// Streak, daily goal, weekly gains, finish date, calendar, next milestone
+function renderJourney(){const t=today(),L=d=>LOG[d]||[0,0,0],all=counts(0,TOTAL,t);
+ let st=0,d=L(t)[1]?t:t-1;while(L(d)[1]){st++;d--}
+ let best=0,run=0;for(let x=t-400;x<=t;x++){run=L(x)[1]?run+1:0;best=Math.max(best,run)}
+ const rv=L(t)[1],nw=L(t)[0],g=PREF.goal,rp=rv+all.d?rv/(rv+all.d)*100:100,np=Math.min(100,nw/g*100);
+ const w=[0,0,0];for(let x=t-6;x<=t;x++)L(x).forEach((v,i)=>w[i]+=v);
+ let n30=0;for(let x=t-29;x<=t;x++)n30+=L(x)[0];
+ const left=all.c[0],fmt=days=>{const dt=new Date();dt.setDate(dt.getDate()+Math.ceil(days));return dt.toLocaleDateString(undefined,{month:'long',year:'numeric'})};
+ const dow=new Date().getDay(),c0=t-dow-77;let cal='';
+ for(let x=c0;x<=t;x++){const v=L(x)[1],a=v>100?4:v>40?3:v>10?2:v?1:0;cal+=`<i class="${a?'a'+a:''}${x===t?' t':''}" title="${v} ayat reviewed"></i>`}
+ // Closest unfinished surah and juz
+ let ns=null,nj=null;for(let i=0;i<114;i++){let z=0,m=0;for(let k=OFF[i];k<OFF[i]+N[i];k++)S[k]?m++:z++;if(m&&z&&(!ns||z<ns[1]))ns=[i,z]}
+ const fin=done();JS.forEach((a,k)=>{const b=k<29?JS[k+1]:TOTAL;let z=0;for(let x=a;x<b;x++)if(!S[x])z++;if(z&&z<b-a&&(!nj||z<nj[1]))nj=[k,z]});
+ const hd=HADITH[t%HADITH.length];
+ $('jg').innerHTML=`
+ <div><p class="lab">Streak</p><div class="k">${st}<small>day${st===1?'':'s'} in a row</small></div><p class="txt">Best: ${best} days. Review anything today to keep it going.</p></div>
+ <div><p class="lab">Today's goal</p>
+  <div class="gl"><span>Review due ayat</span><span>${rv} / ${rv+all.d}</span></div><div class="gbar"><i class="${rp>=100?'ok':''}" style="width:${rp}%"></i></div>
+  <div class="gl"><span>New ayat</span><span>${nw} / ${g}</span></div><div class="gbar"><i class="${np>=100?'ok':''}" style="width:${np}%"></i></div>
+  <div class="step" role="group" aria-label="Daily new ayat goal"><button data-goal="-1" aria-label="Lower goal">−</button>Goal ${g} a day<button data-goal="1" aria-label="Raise goal">+</button></div></div>
+ <div><p class="lab">This week</p><div class="k">+${w[2]}<small>ayat strengthened</small></div><p class="txt">${w[0]} new ayat · ${w[1]} reviewed</p>
+  <p class="txt">${left?(n30?`At your pace (${Math.round(n30/30*7)} new a week) you finish around <b>${fmt(left/(n30/30))}</b>. At ${g} a day: <b>${fmt(left/g)}</b>.`:`At ${g} new ayat a day you finish around <b>${fmt(left/g)}</b>.`):'You have memorized the whole Quran. Keep it alive with review.'}</p></div>
+ <div><p class="lab">Last 12 weeks</p><div class="cal" aria-label="Days with review over the last 12 weeks">${cal}</div>
+  <p class="txt">${fin.s.size} surahs · ${fin.j.size} juz complete${ns?`<br>Next: ${ns[1]} ayat to finish ${esc(NM[ns[0]])}`:''}${nj?`, ${nj[1]} to finish Juz ${nj[0]+1}`:''}</p></div>
+ <p class="hadith">“${hd[0]}”<cite>${hd[1]}</cite></p>`}
 
 function renderMap(){const t=today();let order=N.map((_,i)=>i);if(view.o==='r'){const a=order.filter(i=>i>=77),b=order.filter(i=>i<77);order=[...a.reverse(),...b]}
  let html='',last=-1;
@@ -243,7 +305,31 @@ function renderSurah(){const i=view.surah,a=OFF[i],t=today(),{c}=counts(a,a+N[i]
  <div class="acts" role="group" aria-label="Set status of selection">${[0,1,2,3].map(l=>`<button data-set="${l}" style="--c:${CV[l]}" ${sc?'':'disabled'}>${LV[l]}<kbd>${l}</kbd></button>`).join('')}</div>
  <div class="row2"><button id="selAll">Select all<kbd>A</kbd></button><button id="revd" ${sc?'':'disabled'}>Reviewed today<kbd>R</kbd></button><button id="undoS" ${undo.length?'':'disabled'}>Undo<kbd>Ctrl Z</kbd></button></div>
  <div class="grid" id="grid" role="grid" aria-label="Ayat of ${esc(NM[i])}">${cells}</div>
- <p class="hint">Keys: arrows move, Shift+arrows extend, Space selects, 0–3 set status, R marks reviewed, Esc clears. Red dot = due for review.</p>`}
+ <p class="hint">Keys: arrows move, Shift+arrows extend, Space selects, 0–3 set status, R marks reviewed, T test mode, Esc clears. Red dot = due for review.</p>
+ <section class="rd" id="reader" aria-label="Ayah text"></section>`;fillReader()}
+
+// Reader: own bundled files first, public API as fallback
+const QC={};let rTok=0;
+async function surahText(i){if(QC[i])return QC[i];let o=null;
+ try{const r=await fetch('quran/'+(i+1)+'.json');if(r.ok)o=await r.json()}catch(e){}
+ if(!o){const r=await fetch(`https://api.alquran.cloud/v1/surah/${i+1}/editions/quran-uthmani,en.sahih,ms.basmeih`),j=await r.json();
+  o={ar:j.data[0].ayahs.map(a=>a.text),en:j.data[1].ayahs.map(a=>a.text),ms:j.data[2].ayahs.map(a=>a.text)}}
+ return QC[i]=o}
+const readerHead=()=>`<div class="bar"><h3>Read and recite</h3><div class="seg" role="group" aria-label="Translation">${[['en','English'],['ms','Melayu'],['none','Off']].map(([k,v])=>`<button data-lang="${k}" aria-pressed="${PREF.lang===k}">${v}</button>`).join('')}</div><div class="seg"><button id="testBtn" aria-pressed="${PREF.test}">Test me<kbd> T</kbd></button></div></div>`;
+const arP=(i,k)=>`<p class="ar" lang="ar" dir="rtl">${esc(QC[i].ar[k])} <span aria-hidden="true">﴿${(k+1).toLocaleString('ar-EG')}﴾</span></p>`;
+async function fillReader(){const el=$('reader');if(!el)return;const i=view.surah,tok=++rTok,[a,b]=sel||[focusI,focusI],end=Math.min(b,a+19);
+ el.innerHTML=readerHead()+(QC[i]?'':'<p class="hint">Loading text…</p>');
+ try{await surahText(i)}catch(e){if(tok===rTok&&$('reader'))$('reader').innerHTML=readerHead()+'<p class="hint">Could not load the text. Check your connection and select an ayah again.</p>';return}
+ if(tok!==rTok||!$('reader'))return;const q=QC[i];
+ let h=readerHead()+(PREF.test?'<p class="hint">Use the translation as your prompt. Recite, then tap to check.</p>':'');
+ if(a===0&&i!==0&&i!==8)h+='<p class="bsm" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>';
+ for(let k=a;k<=end;k++){const g=OFF[i]+k,tr=PREF.lang==='none'?'':(q[PREF.lang]||[])[k];
+  h+=`<article class="ay"><div class="ah"><span class="chip" style="--c:${CV[S[g]]};--ci:${CI[S[g]]}">${k+1}</span>${LV[S[g]]}</div>
+  ${PREF.test?`<button class="reveal" data-rev="${k}">Recite ayah ${k+1} from memory, then tap to check</button>`:arP(i,k)}
+  ${tr?`<p class="tr" lang="${PREF.lang}">${esc(tr)}</p>`:''}</article>`}
+ if(b>end)h+=`<p class="hint">Showing ayat ${a+1}–${end+1} of your selection. Select a smaller range to read the rest.</p>`;
+ $('reader').innerHTML=h+'<p class="hint">Arabic: Uthmani Hafs script. Translations: Saheeh International (English), Abdullah Muhammad Basmeih (Melayu).</p>'}
+function savePref(){if(!sample)save()}
 
 function renderPanel(){view.mode==='surah'&&view.surah!==null?renderSurah():renderReview()}
 function renderAll(){renderTop();renderMap();renderPanel()}
@@ -252,10 +338,16 @@ function openSurah(i,a=null,b=null){view.surah=i;view.mode='surah';sel=a===null?
  if(matchMedia('(max-width:980px)').matches)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
  const f=$('grid')?.querySelector(`[data-k="${focusI}"]`);if(f&&a!==null)f.focus({preventScroll:true})}
 
-function apply(l,keepStatus=false){if(!sel)return;snapshot();const t=today(),a=OFF[view.surah];
- for(let k=sel[0];k<=sel[1];k++){const g=a+k;if(!keepStatus)S[g]=l;R[g]=S[g]?t:0}
- save();renderTop();renderMap();renderSurah();refocus();
- toast(keepStatus?`Marked ${sel[1]-sel[0]+1} ayat reviewed`:`${sel[1]-sel[0]+1} ayat set to ${LV[l]}`)}
+function apply(l,keepStatus=false){if(!sel)return;snapshot();const t=today(),a=OFF[view.surah],c=[0,0,0],before=done();
+ for(let k=sel[0];k<=sel[1];k++){const g=a+k;setA(g,keepStatus?S[g]:l,t,c)}
+ logAdd(t,c);save();renderTop();renderMap();renderSurah();refocus();
+ celebrate(before)||toast(keepStatus?`Marked ${sel[1]-sel[0]+1} ayat reviewed`:`${sel[1]-sel[0]+1} ayat set to ${LV[l]}`)}
+// Completed surahs and juz, to spot new milestones
+function done(){const s=new Set,j=new Set;for(let i=0;i<114;i++){let f=1;for(let g=OFF[i];g<OFF[i]+N[i];g++)if(!S[g]){f=0;break}if(f)s.add(i)}
+ JS.forEach((a,k)=>{const b=k<29?JS[k+1]:TOTAL;let f=1;for(let g=a;g<b;g++)if(!S[g]){f=0;break}if(f)j.add(k)});return{s,j}}
+function celebrate(b){const n=done(),js=[...n.j].filter(x=>!b.j.has(x)),ss=[...n.s].filter(x=>!b.s.has(x));
+ if(js.length){toast(`Masha'Allah! Juz ${js[0]+1} is fully memorized.`);return true}
+ if(ss.length){toast(`Masha'Allah! ${NM[ss[0]]} is fully memorized.`);return true}return false}
 function refocus(){$('grid')?.querySelector(`[data-k="${focusI}"]`)?.focus({preventScroll:true})}
 function setSel(k,extend){if(extend&&anchor!==null)sel=[Math.min(anchor,k),Math.max(anchor,k)];else{sel=[k,k];anchor=k}focusI=k;renderSurah();refocus()}
 
@@ -270,8 +362,11 @@ $('goReview').addEventListener('click',()=>{view.mode='review';view.surah=null;r
 const P=$('panel');let drag=false;
 P.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.open!==undefined)return openSurah(+t.dataset.open,+t.dataset.a,+t.dataset.b);
- if(t.dataset.l&&t.dataset.k!==undefined){const r=P._list[+t.dataset.k];snapshot();const a=OFF[r.s],d=today();for(let k=r.a;k<=r.b;k++){S[a+k]=+t.dataset.l;R[a+k]=d}save();renderTop();renderMap();renderReview();toast(`${NM[r.s]} ${r.a+1}–${r.b+1}: ${LV[+t.dataset.l]}`);P.querySelector('.rate button')?.focus();return}
+ if(t.dataset.l&&t.dataset.k!==undefined){const r=P._list[+t.dataset.k];snapshot();const a=OFF[r.s],d=today(),c=[0,0,0];for(let k=r.a;k<=r.b;k++)setA(a+k,+t.dataset.l,d,c);logAdd(d,c);save();renderTop();renderMap();renderReview();toast(`${NM[r.s]} ${r.a+1}–${r.b+1}: ${LV[+t.dataset.l]}`);P.querySelector('.rate button')?.focus();return}
  if(t.dataset.set)return apply(+t.dataset.set);
+ if(t.dataset.lang){PREF.lang=t.dataset.lang;savePref();return fillReader()}
+ if(t.id==='testBtn'){PREF.test=!PREF.test;savePref();return fillReader()}
+ if(t.dataset.rev!==undefined){const k=+t.dataset.rev,nx=t.closest('.ay').nextElementSibling?.querySelector('.reveal');t.outerHTML=arP(view.surah,k);nx?.focus();return}
  if(t.id==='revd')return apply(0,true);
  if(t.id==='selAll'){sel=[0,N[view.surah]-1];anchor=0;renderSurah();return}
  if(t.id==='undoS')return doUndo();
@@ -289,10 +384,12 @@ addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;
  if(view.mode!=='surah'||e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^[0-3]$/.test(e.key)&&sel){e.preventDefault();apply(+e.key)}
  else if(e.key==='r'&&sel){e.preventDefault();apply(0,true)}
+ else if(e.key==='t'){e.preventDefault();PREF.test=!PREF.test;savePref();fillReader()}
  else if(e.key==='a'){e.preventDefault();sel=[0,N[view.surah]-1];anchor=0;renderSurah();refocus()}
  else if(e.key==='Escape'){sel=null;renderSurah();refocus()}});
 $('undoBtn').addEventListener('click',doUndo);
-$('fresh').addEventListener('click',()=>{snapshot();S.fill(0);R.fill(0);save();renderAll();toast('Cleared. Tap a surah to begin.')});
+$('jg').addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;PREF.goal=Math.max(1,Math.min(50,PREF.goal+ +b.dataset.goal));savePref();renderJourney();$('jg').querySelector(`[data-goal="${b.dataset.goal}"]`)?.focus()});
+$('fresh').addEventListener('click',()=>{snapshot();S.fill(0);R.fill(0);LOG={};save();renderAll();toast('Cleared. Tap a surah to begin.')});
 $('backup').addEventListener('click',()=>{$('bk').value=JSON.stringify(ser());$('dlg').showModal()});
 $('close').addEventListener('click',()=>$('dlg').close());
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bk').value);$('copy').textContent='Copied'}catch(e){$('bk').select()}});
