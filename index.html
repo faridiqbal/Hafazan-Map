@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hafazan map</title>
+<meta name="claude:search" content="A personal Quran memorization (hafazan) tracker showing all 114 surahs and 6,236 ayat on one screen. You select ayat and rate each range as not yet, vague, fair or strong, and a daily review list brings vague and overdue ranges back for revision. It looks like a progress heatmap with a juz ribbon, surah tiles and an ayah grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#101513);--card:light-dark(#ffffff,#171e1b);--ink:light-dark(#14201b,#e8efe9);--mute:light-dark(#5d6b64,#9aaba2);--line:light-dark(#e3e2db,#26302c);
+--band:light-dark(#0f4d3a,#0b2a21);--bandink:#f3f7f2;--gold:light-dark(#b07d17,#e0b04f);
+--l0:light-dark(#e6e4dd,#2a332f);--l1:light-dark(#e79a2c,#e5a23d);--l2:light-dark(#8cc79b,#5aa673);--l3:light-dark(#146c4b,#2fbf7f);--due:light-dark(#c0392b,#ff6b5b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:var(--bandink);padding:20px 0 16px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,44px);font-weight:700}
+.sub{color:#bcd3c8;margin:4px 0 0;font-size:15px}
+.big{display:flex;gap:24px;align-items:end;flex-wrap:wrap}
+.pct{font:700 clamp(36px,5vw,52px)/1 Outfit,sans-serif}
+.pct small{font-size:15px;font-weight:500;color:#bcd3c8;display:block;margin-top:4px}
+.stack3{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.12);margin-top:14px}
+.stack3 i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px;color:#d7e5de}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.juz{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;margin-top:14px}
+.juz button{border:0;padding:0;height:34px;border-radius:4px;background:rgba(255,255,255,.12);position:relative;overflow:hidden;color:#fff;font-size:11px}
+.juz button i{position:absolute;inset:auto 0 0 0;background:#3fbf86}
+.juz button b{position:relative;font-weight:600}
+@media(max-width:700px){.juz{grid-template-columns:repeat(15,minmax(0,1fr))}}
+.cta{background:var(--gold);color:#1b1404;border:0;border-radius:10px;padding:12px 18px;font-weight:600;min-height:44px}
+.cta.ghost{background:transparent;color:var(--bandink);border:1px solid rgba(255,255,255,.35)}
+.banner{background:light-dark(#fff4dc,#2b2414);border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.banner .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:40px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;padding-top:20px;padding-bottom:40px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}#panel{order:-1}}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar h2{font-size:22px;margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--band);color:var(--bandink)}
+.grp{margin:16px 0 6px;font:600 14px Outfit,sans-serif;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 10px 10px;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:72px}
+.tile:hover{border-color:var(--mute)}
+.tile[aria-current=true]{border-color:var(--band);box-shadow:0 0 0 2px var(--band) inset}
+.tile .n{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+.tile .n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .n em{font-style:normal;color:var(--mute);font-size:12px;flex:none}
+.mini{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--l0)}
+.mini i{height:100%}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.meta .d{color:var(--due);font-weight:600}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:980px){#panel{position:static;max-height:none}}
+#panel h2{font-size:24px}
+.ph{display:flex;gap:8px;align-items:start;justify-content:space-between;margin-bottom:8px}
+.ph p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.x{border:1px solid var(--line);background:none;border-radius:8px;min-width:44px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;user-select:none;touch-action:none;margin:10px 0}
+.cell{border:0;border-radius:6px;height:38px;font-size:12px;font-weight:500;position:relative;background:var(--l0);color:var(--ink)}
+.cell.s1{background:var(--l1);background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.28) 5px 8px);color:#2a1700}
+.cell.s2{background:var(--l2);color:#0d2a18}
+.cell.s3{background:var(--l3);color:#fff}
+.cell.due::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--due);box-shadow:0 0 0 1.5px var(--card)}
+.cell.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.cell:focus-visible{outline:3px solid var(--gold);outline-offset:1px;z-index:1}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acts button,.row2 button,.rate button{border:1px solid var(--line);background:var(--bg);border-radius:9px;min-height:44px;padding:6px 8px;font-size:14px;font-weight:500}
+.acts button::before{content:"";display:block;width:14px;height:6px;border-radius:3px;margin:0 auto 4px;background:var(--c)}
+.acts kbd,.row2 kbd{font:11px Inter,sans-serif;color:var(--mute);margin-left:4px}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row2 button{flex:1 1 auto}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.selinfo{font-size:14px;margin:4px 0 8px;min-height:1.4em}
+.rv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.rv li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.rv .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rv .t button{border:0;background:none;padding:0;font-weight:600;text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rv .t span{font-size:13px;color:var(--mute);flex:none}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--c);color:var(--ci,#fff)}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.empty{color:var(--mute);padding:20px 4px;text-align:center}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(640px,94vw);width:100%;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{background:none;border:0;color:var(--gold);font-weight:600;min-height:32px}
+footer{color:var(--mute);font-size:13px;padding:0 0 30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Hafazan map</h1>
+    <p class="sub">Your whole Quran on one screen: what you hold, what is fading, what comes next.</p>
+   </div>
+   <div class="big">
+    <div class="pct" id="pct">0%<small>of 6,236 ayat memorized</small></div>
+    <button class="cta" id="goReview">Review today</button>
+    <button class="cta ghost" id="backup">Backup</button>
+   </div>
+  </div>
+  <div class="stack3" id="stack" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+  <div class="juz" id="juz" aria-label="Progress by juz"></div>
+ </div>
+</header>
+<div class="banner" id="banner" hidden><div class="wrap"><span>You're looking at <b>sample progress</b>. Start fresh to track your own.</span><button id="fresh">Start fresh</button></div></div>
+<main class="wrap">
+ <section aria-labelledby="mapH">
+  <div class="bar">
+   <h2 id="mapH">Surahs</h2>
+   <div class="seg" role="group" aria-label="Order">
+    <button data-o="m" aria-pressed="true">Mushaf order</button>
+    <button data-o="r" aria-pressed="false">Juz 30 first</button>
+   </div>
+   <div class="seg" role="group" aria-label="Filter">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="part" aria-pressed="false">In progress</button>
+    <button data-f="vague" aria-pressed="false">Has vague</button>
+   </div>
+  </div>
+  <div id="map"></div>
+ </section>
+ <aside id="panel" aria-live="polite"></aside>
+</main>
+<footer class="wrap">Review spacing: vague every 2 days, fair every 7, strong every 21. Marking or rating ayat counts as reviewing them today.</footer>
+
+<dialog id="dlg">
+ <h3>Backup and restore</h3>
+ <p class="hint">Copy this text somewhere safe. To restore, paste a backup in the box and press Restore.</p>
+ <textarea id="bk" aria-label="Backup data"></textarea>
+ <div class="row2"><button id="copy">Copy</button><button id="restore">Restore</button><button id="close">Close</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undoBtn">Undo</button></div>
+
+<script>
+{
+// Surah ayah counts and names, mushaf order
+const N=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const NM="Al-Fatihah|Al-Baqarah|Ali 'Imran|An-Nisa|Al-Ma'idah|Al-An'am|Al-A'raf|Al-Anfal|At-Tawbah|Yunus|Hud|Yusuf|Ar-Ra'd|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Ta-Ha|Al-Anbiya|Al-Hajj|Al-Mu'minun|An-Nur|Al-Furqan|Ash-Shu'ara|An-Naml|Al-Qasas|Al-'Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqi'ah|Al-Hadid|Al-Mujadilah|Al-Hashr|Al-Mumtahanah|As-Saff|Al-Jumu'ah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Ma'arij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba|An-Nazi'at|'Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-A'la|Al-Ghashiyah|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-'Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-'Adiyat|Al-Qari'ah|At-Takathur|Al-'Asr|Al-Humazah|Al-Fil|Quraysh|Al-Ma'un|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas".split('|');
+// Juz start points [surah, ayah]
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const OFF=[];let tot=0;N.forEach((n,i)=>{OFF[i]=tot;tot+=n});const TOTAL=tot;
+const JS=JUZ.map(([s,a])=>OFF[s-1]+a-1);
+const juzOf=g=>{let j=0;while(j<29&&JS[j+1]<=g)j++;return j};
+const LV=['Not yet','Vague','Fair','Strong'],IV=[0,2,7,21],CV=['var(--l0)','var(--l1)','var(--l2)','var(--l3)'],CI=['var(--ink)','#2a1700','#0d2a18','#fff'];
+const EPOCH=Date.UTC(2024,0,1)/864e5;
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-EPOCH)+1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+let S=new Uint8Array(TOTAL),R=new Uint16Array(TOTAL),sample=false,updated=0;
+let view={o:'m',f:'all',surah:null,mode:'review'},sel=null,anchor=null,focusI=0,undo=[];
+
+// Status 0-3 per ayah; last review day (days since 2024-01-01, 0 = never)
+const isDue=(g,t=today())=>S[g]>0&&t-R[g]>=IV[S[g]];
+const ser=()=>({v:1,updated,s:Array.from(S).join(''),r:Array.from(R,x=>x.toString(36).padStart(3,'0')).join('')});
+const des=o=>{if(!o||o.v!==1||o.s.length!==TOTAL)return false;
+ for(let i=0;i<TOTAL;i++){S[i]=+o.s[i]||0;R[i]=parseInt(o.r.substr(i*3,3),36)||0}updated=o.updated||0;return true};
+
+// Sample so the first screen shows how it works; never saved unless edited
+function makeSample(){S.fill(0);R.fill(0);const t=today();
+ const set=(s,a,b,l,ago)=>{for(let i=a;i<=b;i++){S[OFF[s-1]+i-1]=l;R[OFF[s-1]+i-1]=t-ago}};
+ set(1,1,7,3,3);for(let s=93;s<=114;s++)set(s,1,N[s-1],3,(s*7)%22);
+ for(let s=78;s<=92;s++)set(s,1,N[s-1],s%3?2:3,(s*5)%9);set(78,30,40,1,4);set(80,24,42,1,3);set(89,15,30,1,5);
+ set(67,1,20,2,4);set(67,21,30,1,3);set(18,1,10,3,25);set(36,1,40,1,1);set(36,41,83,0,0);set(2,1,5,3,10);set(2,255,255,3,30);set(2,285,286,2,6);
+ sample=true}
+
+// Storage: localStorage now, cloud copy when the page runs as an artifact
+const LK='hafazan-map-v1';let db=null,docRef=null,saveT=null;
+function saveNow(){const o=ser();try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}
+ if(docRef)docRef.set(o).catch(()=>{})}
+function save(){sample=false;$('banner').hidden=true;updated=Date.now();clearTimeout(saveT);saveT=setTimeout(saveNow,600)}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(des(o))return true}catch(e){}return false}
+async function cloud(){try{
+ if(!window.claude)return;db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;
+ const id=await user.id();docRef=db.doc('data/users/'+id+'/hafazan');
+ const snap=await docRef.get();if(snap.metadata&&snap.metadata.fromCache)return;
+ if(snap.exists){const o=snap.data();if(!sample&&updated>(o.updated||0))saveNow();else if(des(o)){sample=false;$('banner').hidden=true;renderAll()}}
+ else if(!sample)saveNow();
+}catch(e){}}
+
+function snapshot(){undo.push({s:S.slice(),r:R.slice()});if(undo.length>40)undo.shift()}
+function doUndo(){const u=undo.pop();if(!u)return;S=u.s;R=u.r;save();renderAll();toast('Undone',false)}
+let tT;function toast(m,u=true){$('tmsg').textContent=m;$('undoBtn').hidden=!u;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),4000)}
+
+function counts(a,b,t=today()){const c=[0,0,0,0];let d=0;for(let g=a;g<b;g++){c[S[g]]++;if(isDue(g,t))d++}return{c,d}}
+// Stacked bar, strongest first
+const segs=(c,n)=>[3,2,1].map(l=>c[l]?`<i style="width:${c[l]/n*100}%;background:${CV[l]}"></i>`:'').join('');
+
+function renderTop(){const {c,d}=counts(0,TOTAL),m=c[1]+c[2]+c[3];
+ $('pct').innerHTML=`${(m/TOTAL*100).toFixed(1)}%<small>${m.toLocaleString()} of 6,236 ayat memorized</small>`;
+ $('stack').innerHTML=segs(c,TOTAL);
+ $('legend').innerHTML=[3,2,1,0].map(l=>`<span style="--c:${CV[l]}">${LV[l]} ${c[l].toLocaleString()}</span>`).join('')+`<span style="--c:var(--due)">Due today ${d.toLocaleString()}</span>`;
+ $('goReview').textContent=d?`Review today (${d})`:'Review today';
+ $('juz').innerHTML=JS.map((a,j)=>{const b=j<29?JS[j+1]:TOTAL,cc=counts(a,b).c,p=(cc[1]+cc[2]+cc[3])/(b-a)*100;
+  return `<button data-j="${j}" title="Juz ${j+1}: ${p.toFixed(0)}% memorized" aria-label="Juz ${j+1}, ${p.toFixed(0)} percent memorized"><i style="height:${p}%"></i><b>${j+1}</b></button>`}).join('')}
+
+function renderMap(){const t=today();let order=N.map((_,i)=>i);if(view.o==='r'){const a=order.filter(i=>i>=77),b=order.filter(i=>i<77);order=[...a.reverse(),...b]}
+ let html='',last=-1;
+ for(const i of order){const a=OFF[i],b=a+N[i],{c,d}=counts(a,b,t),m=c[1]+c[2]+c[3];
+  if(view.f==='part'&&!(m>0&&m<N[i]))continue;if(view.f==='vague'&&!c[1])continue;
+  const j=juzOf(a);if(j!==last){if(last!==-1)html+='</div>';html+=`<h3 class="grp" id="g${j}">Juz ${j+1}</h3><div class="tiles">`;last=j}
+  html+=`<button class="tile" data-s="${i}" aria-current="${view.surah===i}" aria-label="${i+1} ${esc(NM[i])}: ${m} of ${N[i]} ayat memorized, ${c[1]} vague${d?', '+d+' due':''}">
+   <span class="n"><b>${i+1}. ${esc(NM[i])}</b><em>${N[i]}</em></span>
+   <span class="mini">${segs(c,N[i])}</span>
+   <span class="meta"><span>${m?Math.round(m/N[i]*100)+'%':'—'}</span>${d?`<span class="d">${d} due</span>`:c[1]?`<span>${c[1]} vague</span>`:''}</span></button>`}
+ html+=last===-1?'<p class="empty">No surahs match this filter.</p>':'</div>';$('map').innerHTML=html}
+
+// Group due ayat into contiguous same-status ranges, weakest and most overdue first
+function dueRanges(){const t=today(),out=[];
+ for(let i=0;i<114;i++){let g=OFF[i],e=g+N[i];while(g<e){if(!isDue(g,t)){g++;continue}let h=g;while(h+1<e&&isDue(h+1,t)&&S[h+1]===S[g])h++;
+  let ago=0;for(let k=g;k<=h;k++)ago=Math.max(ago,t-R[k]);out.push({s:i,a:g-OFF[i],b:h-OFF[i],l:S[g],over:ago/IV[S[g]],ago});g=h+1}}
+ return out.sort((x,y)=>x.l-y.l||y.over-x.over)}
+
+function renderReview(){const list=dueRanges(),n=list.reduce((s,r)=>s+r.b-r.a+1,0);
+ $('panel').innerHTML=`<div class="ph"><div><h2>Today's review</h2><p>${list.length?`${list.length} ranges, ${n} ayat. Recite each, then rate how it went.`:'Nothing due. Strengthen a vague surah or add new ayat.'}</p></div></div>
+ ${list.length?`<ul class="rv">${list.slice(0,30).map((r,k)=>`<li><div class="t"><button data-open="${r.s}" data-a="${r.a}" data-b="${r.b}">${esc(NM[r.s])} ${r.a+1}${r.b>r.a?'–'+(r.b+1):''}</button><span><span class="chip" style="--c:${CV[r.l]};--ci:${CI[r.l]}">${LV[r.l]}</span> ${r.ago}d ago</span></div>
+  <div class="rate" role="group" aria-label="Rate ${esc(NM[r.s])} ${r.a+1} to ${r.b+1}">${[1,2,3].map(l=>`<button data-k="${k}" data-l="${l}">${LV[l]}</button>`).join('')}</div></li>`).join('')}</ul>
+  ${list.length>30?`<p class="hint">${list.length-30} more ranges after these.</p>`:''}`:'<p class="empty">All caught up.</p>'}`;
+ $('panel')._list=list}
+
+function renderSurah(){const i=view.surah,a=OFF[i],t=today(),{c}=counts(a,a+N[i],t);
+ const cells=Array.from({length:N[i]},(_,k)=>{const g=a+k,inS=sel&&k>=sel[0]&&k<=sel[1];
+  return `<button class="cell s${S[g]}${isDue(g,t)?' due':''}${inS?' sel':''}" data-k="${k}" tabindex="${k===focusI?0:-1}" aria-pressed="${!!inS}" aria-label="Ayah ${k+1}, ${LV[S[g]]}${R[g]?', reviewed '+(t-R[g])+' days ago':''}${isDue(g,t)?', due':''}">${k+1}</button>`}).join('');
+ const sc=sel?sel[1]-sel[0]+1:0;
+ $('panel').innerHTML=`<div class="ph"><div><h2>${i+1}. ${esc(NM[i])}</h2><p>${N[i]} ayat · ${c[3]} strong · ${c[2]} fair · ${c[1]} vague · ${c[0]} not yet</p></div><button class="x" id="closeS" aria-label="Back to today's review">✕</button></div>
+ <p class="selinfo">${sc?`Selected ayat ${sel[0]+1}${sc>1?'–'+(sel[1]+1):''} (${sc})`:'Tap an ayah, then shift-tap or drag to select a range.'}</p>
+ <div class="acts" role="group" aria-label="Set status of selection">${[0,1,2,3].map(l=>`<button data-set="${l}" style="--c:${CV[l]}" ${sc?'':'disabled'}>${LV[l]}<kbd>${l}</kbd></button>`).join('')}</div>
+ <div class="row2"><button id="selAll">Select all<kbd>A</kbd></button><button id="revd" ${sc?'':'disabled'}>Reviewed today<kbd>R</kbd></button><button id="undoS" ${undo.length?'':'disabled'}>Undo<kbd>Ctrl Z</kbd></button></div>
+ <div class="grid" id="grid" role="grid" aria-label="Ayat of ${esc(NM[i])}">${cells}</div>
+ <p class="hint">Keys: arrows move, Shift+arrows extend, Space selects, 0–3 set status, R marks reviewed, Esc clears. Red dot = due for review.</p>`}
+
+function renderPanel(){view.mode==='surah'&&view.surah!==null?renderSurah():renderReview()}
+function renderAll(){renderTop();renderMap();renderPanel()}
+
+function openSurah(i,a=null,b=null){view.surah=i;view.mode='surah';sel=a===null?null:[a,b];anchor=a;focusI=a??0;renderMap();renderPanel();
+ if(matchMedia('(max-width:980px)').matches)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const f=$('grid')?.querySelector(`[data-k="${focusI}"]`);if(f&&a!==null)f.focus({preventScroll:true})}
+
+function apply(l,keepStatus=false){if(!sel)return;snapshot();const t=today(),a=OFF[view.surah];
+ for(let k=sel[0];k<=sel[1];k++){const g=a+k;if(!keepStatus)S[g]=l;R[g]=S[g]?t:0}
+ save();renderTop();renderMap();renderSurah();refocus();
+ toast(keepStatus?`Marked ${sel[1]-sel[0]+1} ayat reviewed`:`${sel[1]-sel[0]+1} ayat set to ${LV[l]}`)}
+function refocus(){$('grid')?.querySelector(`[data-k="${focusI}"]`)?.focus({preventScroll:true})}
+function setSel(k,extend){if(extend&&anchor!==null)sel=[Math.min(anchor,k),Math.max(anchor,k)];else{sel=[k,k];anchor=k}focusI=k;renderSurah();refocus()}
+
+// Events
+$('map').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)openSurah(+b.dataset.s)});
+$('juz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view.f='all';syncSeg();renderMap();
+ const g=$('g'+juzOf(JS[+b.dataset.j]));(g||$('map')).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-o],[data-f]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.o)view.o=b.dataset.o;else view.f=b.dataset.f;syncSeg();renderMap()}));
+function syncSeg(){document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===view.o));document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===view.f))}
+$('goReview').addEventListener('click',()=>{view.mode='review';view.surah=null;renderMap();renderPanel();$('panel').scrollIntoView({block:'start'})});
+
+const P=$('panel');let drag=false;
+P.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.open!==undefined)return openSurah(+t.dataset.open,+t.dataset.a,+t.dataset.b);
+ if(t.dataset.l&&t.dataset.k!==undefined){const r=P._list[+t.dataset.k];snapshot();const a=OFF[r.s],d=today();for(let k=r.a;k<=r.b;k++){S[a+k]=+t.dataset.l;R[a+k]=d}save();renderTop();renderMap();renderReview();toast(`${NM[r.s]} ${r.a+1}–${r.b+1}: ${LV[+t.dataset.l]}`);P.querySelector('.rate button')?.focus();return}
+ if(t.dataset.set)return apply(+t.dataset.set);
+ if(t.id==='revd')return apply(0,true);
+ if(t.id==='selAll'){sel=[0,N[view.surah]-1];anchor=0;renderSurah();return}
+ if(t.id==='undoS')return doUndo();
+ if(t.id==='closeS'){view.mode='review';view.surah=null;renderMap();renderReview()}});
+P.addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;e.preventDefault();drag=true;setSel(+c.dataset.k,e.shiftKey)});
+P.addEventListener('pointermove',e=>{if(!drag)return;const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');if(c&&+c.dataset.k!==focusI)setSel(+c.dataset.k,true)});
+addEventListener('pointerup',()=>drag=false);
+P.addEventListener('keydown',e=>{const c=e.target.closest('.cell');if(!c)return;const n=N[view.surah];
+ const cols=getComputedStyle($('grid')).gridTemplateColumns.split(' ').length;
+ const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols,Home:-n,End:n}[e.key];
+ if(mv!==undefined){e.preventDefault();const k=Math.max(0,Math.min(n-1,focusI+mv));if(e.shiftKey)setSel(k,true);else{focusI=k;P.querySelectorAll('.cell').forEach(x=>x.tabIndex=+x.dataset.k===k?0:-1);refocus()}return}
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();setSel(focusI,e.shiftKey)}});
+addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo();return}
+ if(view.mode!=='surah'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[0-3]$/.test(e.key)&&sel){e.preventDefault();apply(+e.key)}
+ else if(e.key==='r'&&sel){e.preventDefault();apply(0,true)}
+ else if(e.key==='a'){e.preventDefault();sel=[0,N[view.surah]-1];anchor=0;renderSurah();refocus()}
+ else if(e.key==='Escape'){sel=null;renderSurah();refocus()}});
+$('undoBtn').addEventListener('click',doUndo);
+$('fresh').addEventListener('click',()=>{snapshot();S.fill(0);R.fill(0);save();renderAll();toast('Cleared. Tap a surah to begin.')});
+$('backup').addEventListener('click',()=>{$('bk').value=JSON.stringify(ser());$('dlg').showModal()});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bk').value);$('copy').textContent='Copied'}catch(e){$('bk').select()}});
+$('restore').addEventListener('click',()=>{let o;try{o=JSON.parse($('bk').value)}catch(e){}snapshot();if(o&&des(o)){save();renderAll();$('dlg').close();toast('Backup restored')}else{undo.pop();toast('That text is not a valid backup',false)}});
+
+if(!loadLocal())makeSample();$('banner').hidden=!sample;renderAll();cloud();
+}
+</script>
+</body>
+</html>
