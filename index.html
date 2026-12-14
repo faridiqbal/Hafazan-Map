@@ -14,6 +14,7 @@
 --l0:light-dark(#e6e4dd,#2a332f);--l1:light-dark(#e79a2c,#e5a23d);--l2:light-dark(#8cc79b,#5aa673);--l3:light-dark(#146c4b,#2fbf7f);--due:light-dark(#c0392b,#ff6b5b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -119,6 +120,44 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace;border
 .bsm{font:24px/2 "Amiri Quran",serif;text-align:center;margin:4px 0 0}
 .tr{margin:0;font-size:15px;color:var(--mute)}
 .reveal{width:100%;min-height:64px;border:1px dashed var(--mute);border-radius:10px;background:var(--bg);margin:6px 0;font-size:14px;color:var(--mute)}
+/* Play mode */
+.mode{margin-top:10px;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
+.mode button{color:var(--bandink)}.mode button[aria-pressed=true]{background:var(--gold);color:#1b1404}
+#play{padding-top:20px;padding-bottom:40px}
+.ptop{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;background:light-dark(#eaf3ed,#121c17);border-radius:16px;padding:18px 20px}
+.ptop h2{font-size:28px}
+.pstat{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mute)}.pstat b{font:700 30px Outfit,sans-serif;color:var(--ink)}
+.wk{display:flex;gap:4px}.wk i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--l0);font-size:12px;color:var(--ink)}
+.wk i.on{background:var(--l3);color:#fff}.wk i.td{outline:2px solid var(--gold);outline-offset:1px}
+.ph2{font-size:22px;margin:24px 0 10px}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.quest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;min-height:80px}
+.quest:hover{border-color:var(--mute)}.quest.done{background:light-dark(#eef7f0,#13211a)}
+.qi{font-size:28px}.quest b{display:block}.quest small{display:block;color:var(--mute);font-size:13px}.quest em{font-style:normal;font-size:13px;color:var(--mute);text-align:end}
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;background:linear-gradient(light-dark(#f4f9f1,#111a15),light-dark(#e6f0df,#15221a));border-radius:16px;padding:14px}
+.plant{display:grid;gap:4px}
+.pmain{border:1px solid transparent;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.04));border-radius:14px;padding:8px;display:grid;justify-items:center;gap:2px;min-height:130px}
+.pmain:hover{border-color:var(--l2)}.pmain b{font-size:14px;text-align:center}.pmain small{font-size:12px;color:var(--mute)}
+.plant.dr .pmain{background:light-dark(#fbf5e4,#221f12)}
+.pmore{border:1px dashed var(--line);background:none;border-radius:10px;font-size:13px;min-height:36px;color:var(--mute)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;justify-items:center;text-align:center;gap:2px;background:var(--card);opacity:.55;filter:grayscale(1)}
+.badge.got{opacity:1;filter:none;border-color:var(--gold)}.badge span{font-size:30px}.badge small{font-size:12px;color:var(--mute)}
+.niyyah{text-align:center;color:var(--mute);margin-top:28px;font-size:15px}
+#game{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+#game h3{font-size:24px;margin:10px 0}
+.ghd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.gq{background:var(--bg);border-radius:12px;padding:8px 14px}
+.blank{color:var(--gold);letter-spacing:2px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:56px;font-size:22px;line-height:1.9}
+.opt kbd{font:600 12px Inter,sans-serif;color:var(--mute);float:left;margin-top:8px;margin-right:8px;direction:ltr}
+.opt:not(:disabled):hover{border-color:var(--l2)}.opt.right{border-color:var(--l3);background:light-dark(#e7f5ec,#12281c)}.opt.wrong{border-color:var(--l1);background:light-dark(#fff3df,#2a2112)}
+.opt:disabled{cursor:default}
+.fbx{margin-top:12px;border-radius:12px;padding:12px 14px;display:grid;gap:8px}.fbx.good{background:light-dark(#e7f5ec,#12281c)}.fbx.try{background:light-dark(#fff6e6,#2a2112)}
+.fbx .cta,.end .cta{justify-self:start}
+.end{text-align:center;display:grid;justify-items:center;gap:6px;padding:10px 0}.end .row2{justify-content:center}
+.big2{font:700 48px Outfit,sans-serif}
 footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -129,6 +168,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   <div class="top">
    <div>
     <h1>Hafazan map</h1>
+    <div class="seg mode" role="group" aria-label="Mode"><button data-mode="track" aria-pressed="true">📊 Track</button><button data-mode="play" aria-pressed="false">🌱 Play</button></div>
     <p class="sub">Your whole Quran on one screen: what you hold, what is fading, what comes next.</p>
    </div>
    <div class="big">
@@ -142,7 +182,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   <div class="juz" id="juz" aria-label="Progress by juz"></div>
  </div>
 </header>
-<section class="journey" aria-labelledby="jH"><div class="wrap"><h2 id="jH" class="lab" style="font:600 15px Outfit,sans-serif;color:var(--ink);margin-bottom:10px">Your journey</h2><div class="jg" id="jg"></div></div></section>
+<section class="journey" id="journeySec" aria-labelledby="jH"><div class="wrap"><h2 id="jH" class="lab" style="font:600 15px Outfit,sans-serif;color:var(--ink);margin-bottom:10px">Your journey</h2><div class="jg" id="jg"></div></div></section>
 <div class="banner" id="banner" hidden><div class="wrap"><span>You're looking at <b>sample progress</b>. Start fresh to track your own.</span><button id="fresh">Start fresh</button></div></div>
 <main class="wrap">
  <section aria-labelledby="mapH">
@@ -162,7 +202,17 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
  </section>
  <aside id="panel" aria-label="Details"></aside>
 </main>
-<footer class="wrap">Review spacing: vague every 2 days, fair every 7, strong every 21. Marking or rating ayat counts as reviewing them today.</footer>
+<section id="play" class="wrap" hidden aria-label="Play mode">
+ <div id="pHome">
+  <div class="ptop" id="pTop"></div>
+  <h2 class="ph2">Today's tasks</h2><div class="quests" id="quests"></div>
+  <h2 class="ph2">Your garden</h2><p class="txt" style="margin-top:-6px">Tap a plant to play a recall game. Drooping plants have fading ayat and need watering.</p><div class="garden" id="garden"></div>
+  <h2 class="ph2">Badges</h2><div class="badges" id="badges"></div>
+  <p class="niyyah">We memorize for Allah. The stars are only here to cheer you on.</p>
+ </div>
+ <div id="game" hidden aria-live="polite"></div>
+</section>
+<footer class="wrap" id="foot">Review spacing: vague every 2 days, fair every 7, strong every 21. Marking or rating ayat counts as reviewing them today.</footer>
 
 <dialog id="dlg">
  <h3>Backup and restore</h3>
@@ -190,21 +240,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 let S=new Uint8Array(TOTAL),R=new Uint16Array(TOTAL),sample=false,updated=0;
 // Daily activity: day -> [new ayat, ayat reviewed, ayat strengthened]
-let LOG={},PREF={goal:5,lang:'en',test:false};
-let view={o:'m',f:'all',surah:null,mode:'review'},sel=null,anchor=null,focusI=0,undo=[];
+let PLOG={},LOG={},PREF={goal:5,lang:'en',test:false};
+let view={play:false,o:'m',f:'all',surah:null,mode:'review'},sel=null,anchor=null,focusI=0,undo=[];
 
 // Status 0-3 per ayah; last review day (days since 2024-01-01, 0 = never)
 const isDue=(g,t=today())=>S[g]>0&&t-R[g]>=IV[S[g]];
-const ser=()=>({v:1,updated,log:LOG,pref:PREF,s:Array.from(S).join(''),r:Array.from(R,x=>x.toString(36).padStart(3,'0')).join('')});
+const ser=()=>({v:1,updated,log:LOG,play:PLOG,pref:PREF,s:Array.from(S).join(''),r:Array.from(R,x=>x.toString(36).padStart(3,'0')).join('')});
 const des=o=>{if(!o||o.v!==1||o.s.length!==TOTAL)return false;
  for(let i=0;i<TOTAL;i++){S[i]=+o.s[i]||0;R[i]=parseInt(o.r.substr(i*3,3),36)||0}updated=o.updated||0;
- LOG=o.log&&typeof o.log==='object'?o.log:{};PREF=Object.assign({goal:5,lang:'en',test:false},o.pref||{});return true};
+ LOG=o.log&&typeof o.log==='object'?o.log:{};PLOG=o.play&&typeof o.play==='object'?o.play:{};PREF=Object.assign({goal:5,lang:'en',test:false},o.pref||{});return true};
 // Set one ayah and count it in today's log
 function setA(g,l,t,c){const o=S[g];S[g]=l;R[g]=l?t:0;if(!o&&l)c[0]++;if(l)c[1]++;if(o&&l>o)c[2]++}
 function logAdd(t,c){const e=LOG[t]||[0,0,0];LOG[t]=[e[0]+c[0],e[1]+c[1],e[2]+c[2]];const ks=Object.keys(LOG);if(ks.length>400)delete LOG[Math.min(...ks.map(Number))]}
 
 // Sample so the first screen shows how it works; never saved unless edited
-function makeSample(){S.fill(0);R.fill(0);LOG={};const t=today();
+function makeSample(){S.fill(0);R.fill(0);LOG={};PLOG={};const t=today();
  const set=(s,a,b,l,ago)=>{for(let i=a;i<=b;i++){S[OFF[s-1]+i-1]=l;R[OFF[s-1]+i-1]=t-ago}};
  set(1,1,7,3,3);for(let s=93;s<=114;s++)set(s,1,N[s-1],3,(s*7)%22);
  for(let s=78;s<=92;s++)set(s,1,N[s-1],s%3?2:3,(s*5)%9);set(78,30,40,1,4);set(80,24,42,1,3);set(89,15,30,1,5);
@@ -332,7 +382,7 @@ async function fillReader(){const el=$('reader');if(!el)return;const i=view.sura
 function savePref(){if(!sample)save()}
 
 function renderPanel(){view.mode==='surah'&&view.surah!==null?renderSurah():renderReview()}
-function renderAll(){renderTop();renderMap();renderPanel()}
+function renderAll(){renderTop();renderMap();renderPanel();if(typeof renderPlay==='function')renderPlay()}
 
 function openSurah(i,a=null,b=null){view.surah=i;view.mode='surah';sel=a===null?null:[a,b];anchor=a;focusI=a??0;renderMap();renderPanel();
  if(matchMedia('(max-width:980px)').matches)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -380,6 +430,7 @@ P.addEventListener('keydown',e=>{const c=e.target.closest('.cell');if(!c)return;
  if(mv!==undefined){e.preventDefault();const k=Math.max(0,Math.min(n-1,focusI+mv));if(e.shiftKey)setSel(k,true);else{focusI=k;P.querySelectorAll('.cell').forEach(x=>x.tabIndex=+x.dataset.k===k?0:-1);refocus()}return}
  if(e.key===' '||e.key==='Enter'){e.preventDefault();setSel(focusI,e.shiftKey)}});
 addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;
+ if(view.play){if(G&&/^[1-3]$/.test(e.key)){const o=$('game').querySelectorAll('.opt[data-o]')[+e.key-1];if(o&&!o.disabled){e.preventDefault();o.click()}}return}
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo();return}
  if(view.mode!=='surah'||e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^[0-3]$/.test(e.key)&&sel){e.preventDefault();apply(+e.key)}
@@ -395,7 +446,142 @@ $('close').addEventListener('click',()=>$('dlg').close());
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bk').value);$('copy').textContent='Copied'}catch(e){$('bk').select()}});
 $('restore').addEventListener('click',()=>{let o;try{o=JSON.parse($('bk').value)}catch(e){}snapshot();if(o&&des(o)){save();renderAll();$('dlg').close();toast('Backup restored')}else{undo.pop();toast('That text is not a valid backup',false)}});
 
-if(!loadLocal())makeSample();$('banner').hidden=!sample;renderAll();cloud();
+// ================= Play mode: garden, daily quests, recall games =================
+let G=null,PL=null,playStart=0;
+// Play log: day -> [questions answered, correct, correct on drooping ayat]
+const plog=(t,i)=>{const e=PLOG[t]||[0,0,0];e[i]++;PLOG[t]=e};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const bare=w=>w.replace(/[ً-ٰٟۖ-ࣰۭ-ࣿـ]/g,'');
+const clean=w=>w.replace(/[ۖ-ۜ]/g,'');
+const short=(s,n=7)=>{const w=s.split(' ');return w.length>n?w.slice(0,n).join(' ')+' …':s};
+const sum=(o,i)=>Object.values(o).reduce((s,e)=>s+(e[i]||0),0);
+
+// Surah growth stage: 0 seed, 1 sprout (learning), 2 young tree, 3 fruit tree
+function stage(i){const a=OFF[i],{c,d}=counts(a,a+N[i]),m=N[i]-c[0];
+ return{st:!m?0:c[0]||c[1]>N[i]*.3?1:c[3]>=N[i]*.8?3:2,droop:d>0,m,d}}
+function plantSVG(st,dr){const lf=dr?'#b5a548':'#3c9d5d',lf2=dr?'#9c8f3a':'#2f8a4f';
+ const leaf=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4" transform="rotate(${dr?r+40:r} ${x} ${y})" fill="${lf}"/>`;
+ let g='<ellipse cx="40" cy="72" rx="28" ry="5" fill="#8b6b45" opacity=".5"/>';
+ if(st===0)g+='<ellipse cx="40" cy="68" rx="6" ry="4" fill="#a0783f"/><path d="M40 64 q2 -5 5 -6" stroke="#3c9d5d" stroke-width="2" fill="none"/>';
+ if(st===1)g+=`<path d="M40 70 Q40 58 ${dr?47:40} 48" stroke="${lf2}" stroke-width="3" fill="none"/>${leaf(33,57,-30)}${leaf(47,dr?52:50,30)}`;
+ if(st>=2){const r=st===3?24:18,cy=st===3?32:38;g+=`<rect x="37" y="${cy}" width="6" height="${71-cy}" rx="2" fill="#7a5532"/><circle cx="40" cy="${cy}" r="${r}" fill="${lf}"/><circle cx="${40-r/3}" cy="${cy-r/3}" r="${r/2}" fill="${lf2}" opacity=".6"/>`;
+  if(dr)g+=`${leaf(22,70,10)}${leaf(58,71,-20)}`;
+  if(st===3&&!dr)g+=[[30,28],[50,24],[46,42],[31,42],[40,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#e2563f"/>`).join('')}
+ return`<svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">${g}</svg>`}
+
+const BADGES=[
+ ['🌱','First seedling','Memorize your first ayah',f=>f.m>0],
+ ['🌳','First tree','Complete a whole surah',f=>f.s.size>=1],
+ ['🌲','Ten trees','Complete 10 surahs',f=>f.s.size>=10],
+ ['🏡','Juz Amma','Complete Juz 30',f=>f.j.has(29)],
+ ['👑','Al-Mulk','Complete Surah Al-Mulk',f=>f.s.has(66)],
+ ['🕌','Friday Al-Kahf','Memorize Al-Kahf 1–10',()=>{for(let k=0;k<10;k++)if(!S[OFF[17]+k])return false;return true}],
+ ['💧','Rescuer','Strengthen 50 ayat',()=>sum(LOG,2)>=50],
+ ['🧠','Sharp mind','Answer 100 questions correctly',()=>sum(PLOG,1)>=100],
+ ['📅','Steady','Be active 5 days in one week',()=>weekDays()>=5]];
+function weekDays(off=0){const t=today()-off*7,dow=(new Date().getDay()+6)%7;let n=0;for(let d=t-dow;d<=t-dow+6;d++)if((LOG[d]||[])[1])n++;return n}
+
+function renderPlay(){if(!view.play)return;const t=today(),L=LOG[t]||[0,0,0],Pq=PLOG[t]||[0,0,0],all=counts(0,TOTAL,t),fin=done();fin.m=TOTAL-all.c[0];
+ let qDays=0;for(const d in PLOG){const p=PLOG[d],l=LOG[d]||[0];if(p[0]>=5&&p[2]>=3&&l[0]>=1)qDays++}
+ const stars=sum(PLOG,1)+qDays*5,dow=(new Date().getDay()+6)%7;
+ const Q=[['water','💧','Water drooping plants','Answer 3 questions on fading ayat',all.d?Math.min(1,Pq[2]/3):1,all.d?`${Math.min(3,Pq[2])}/3`:'Nothing drooping today'],
+  ['game','🎯','Play a recall game','Finish one round of 5 questions',Math.min(1,Pq[0]/5),`${Math.min(5,Pq[0])}/5`],
+  ['plant','🌱','Plant something new','Memorize at least 1 new ayah',Math.min(1,L[0]),`${L[0]}/1`]];
+ const qd=Q.filter(q=>q[4]>=1).length;
+ $('pTop').innerHTML=`<div><h2>Assalamu'alaikum! 🌿</h2><p class="txt">${qd===3?'All of today\'s tasks done. Masha\'Allah!':'Tend your garden a little every day.'}</p></div>
+  <div class="pstat"><b>⭐ ${stars}</b><span>stars</span></div>
+  <div class="pstat"><span class="wk" aria-label="${weekDays()} of 5 active days this week">${'MTWTFSS'.split('').map((d,i)=>{const x=t-dow+i,on=(LOG[x]||[])[1];return`<i class="${on?'on':''}${x===t?' td':''}">${d}</i>`}).join('')}</span><span>${weekDays()}/5 days this week</span></div>`;
+ $('quests').innerHTML=Q.map(([k,ic,h,s,p,lab])=>`<button class="quest${p>=1?' done':''}" data-q="${k}"><span class="qi" aria-hidden="true">${p>=1?'✅':ic}</span><span><b>${h}</b><small>${s}</small><span class="gbar"><i class="${p>=1?'ok':''}" style="width:${p*100}%"></i></span></span><em>${lab}</em></button>`).join('');
+ // Garden: started surahs plus 3 seeds to plant next
+ const grown=[],seeds=[];for(let i=113;i>=0;i--){const s=stage(i);if(s.st)grown.push([i,s]);else if(seeds.length<3)seeds.push([i,s])}
+ $('garden').innerHTML=[...grown,...seeds].map(([i,s])=>`<div class="plant${s.droop?' dr':''}">
+  <button class="pmain" data-p="${i}" aria-label="${esc(NM[i])}: ${['seed, not started','growing','young tree','fruit tree'][s.st]}${s.droop?', drooping, needs water':''}. ${s.st?'Play a game':'Plant it'}">${plantSVG(s.st,s.droop)}
+  <b>${esc(NM[i])}</b><small>${s.st?`${s.m}/${N[i]} ayat`:'Seed'}${s.droop?` · 💧 ${s.d}`:''}</small></button>
+  ${s.st&&s.m<N[i]?`<button class="pmore" data-pl="${i}">+ Plant more</button>`:''}</div>`).join('');
+ $('badges').innerHTML=BADGES.map(([ic,n,h,f])=>{const ok=f(fin);return`<div class="badge${ok?' got':''}"><span aria-hidden="true">${ic}</span><b>${n}</b><small>${ok?'Earned':h}</small></div>`}).join('')}
+
+// Build a 5-question round from real progress: due first, then vague, then the rest
+async function startGame(o={}){const t=today();let pool=[];const seen=new Set;
+ const add=f=>{for(let i=0;i<114;i++){if(o.surah!=null&&i!==o.surah)continue;for(let k=0;k<N[i];k++){const g=OFF[i]+k;if(S[g]&&!seen.has(g)&&f(g)){seen.add(g);pool.push([i,k])}}}};
+ add(g=>isDue(g,t));if(pool.length<5)add(g=>S[g]===1);if(pool.length<5&&o.water!==true)add(()=>true);
+ if(!pool.length)return toast(o.water?'Nothing is drooping. Your garden is well watered!':'Memorize an ayah first, then come back to play.',false);
+ const due=shuf(pool.filter(([i,k])=>isDue(OFF[i]+k,t))),rest=shuf(pool.filter(([i,k])=>!isDue(OFF[i]+k,t)));pool=[...due,...rest].slice(0,5);
+ showGame('<p class="hint">Getting your questions ready…</p>');
+ try{await Promise.all([...new Set(pool.map(p=>p[0]))].map(surahText))}catch(e){return showGame('<p class="hint">Could not load the Quran text. Check your connection.</p><button class="cta" data-back>Back to garden</button>')}
+ G={q:pool.map(([i,k])=>makeQ(i,k)).filter(Boolean),n:0,ok:0,stars:0};if(!G.q.length){G=null;return showGame('<p class="txt">This surah is too short for a game yet. Plant a few more ayat first.</p><div class="row2"><button data-back>Back to garden</button></div>')}if(!playStart)playStart=Date.now();drawQ()}
+function makeQ(i,k){const q=QC[i],types=shuf(['next','gap','order']);
+ for(const ty of types){
+  if(ty==='next'&&N[i]>=3){const others=shuf([...Array(N[i]).keys()].filter(x=>x!==k&&x!==k-1)).slice(0,2);
+   return{ty,i,tg:[k],prompt:k?q.ar[k-1]:null,ans:short(q.ar[k]),opts:shuf([k,...others]).map(x=>[short(q.ar[x]),x===k])}}
+  if(ty==='gap'){const w=q.ar[k].split(' ');const idx=w.map((x,j)=>j).filter(j=>bare(w[j]).length>=3);if(w.length<3||!idx.length)continue;
+   const j=idx[Math.random()*idx.length|0],right=clean(w[j]),pool=new Set;
+   for(const x of shuf([...Array(N[i]).keys()]))for(const y of q.ar[x].split(' ')){const c=clean(y);if(bare(c).length>=3&&bare(c)!==bare(right))pool.add(c);if(pool.size>=12)break}
+   const d=shuf([...pool]).slice(0,2);if(d.length<2)continue;
+   return{ty,i,tg:[k],text:w.map((x,n)=>n===j?'<span class="blank">⬚⬚⬚</span>':esc(x)).join(' '),opts:shuf([[right,true],...d.map(x=>[x,false])])}}
+  if(ty==='order'){const a=Math.max(0,Math.min(k-1,N[i]-4)),seq=[a,a+1,a+2,a+3].filter(x=>x<N[i]);if(seq.length<3||seq.some(x=>q.ar[x].length>160))continue;
+   return{ty,i,tg:seq,seq,picked:[],items:shuf([...seq])}}}
+ return null}
+function showGame(h){$('pHome').hidden=true;$('game').hidden=false;$('game').innerHTML=h;$('game').scrollIntoView({block:'start'})}
+function drawQ(){const q=G.q[G.n];if(!q)return endGame();const hd=`<div class="ghd"><span>${esc(NM[q.i])}</span><span>Question ${G.n+1} of ${G.q.length}</span><span>⭐ ${G.stars}</span></div>`;
+ const tr=PREF.lang!=='none'&&QC[q.i][PREF.lang];
+ let b='';
+ if(q.ty==='next')b=`<h3>${q.prompt?'What comes next?':`How does ${esc(NM[q.i])} begin?`}</h3>${q.prompt?`<p class="ar gq" lang="ar" dir="rtl">${esc(q.prompt)}</p>`:''}`;
+ if(q.ty==='gap')b=`<h3>Fill the missing word</h3><p class="ar gq" lang="ar" dir="rtl">${q.text}</p>${tr?`<p class="tr">${esc(tr[q.tg[0]])}</p>`:''}`;
+ if(q.ty==='order')b=`<h3>Tap the ayat in the right order</h3><p class="hint">Start with ayah ${q.seq[0]+1}.</p>`;
+ const opts=q.ty==='order'?q.items.map(x=>`<button class="opt ar" lang="ar" dir="rtl" data-ord="${x}">${esc(QC[q.i].ar[x])}</button>`).join(''):q.opts.map(([t,ok],n)=>`<button class="opt ar" lang="ar" dir="rtl" data-o="${n}"><kbd>${n+1}</kbd>${esc(t)}</button>`).join('');
+ showGame(`${hd}${b}<div class="opts">${opts}</div><div id="fb" role="status"></div><div class="row2"><button data-back>Back to garden</button></div>`);
+ $('game').querySelector('.opt')?.focus({preventScroll:true})}
+// Correct when due moves an ayah up one level; a miss moves it down one level (never below vague)
+function grade(ok){const q=G.q[G.n],t=today(),c=[0,0,0];let droop=false;
+ for(const k of q.tg){const g=OFF[q.i]+k,due=isDue(g,t);if(due||S[g]===1)droop=true;setA(g,ok?(due?Math.min(3,S[g]+1):S[g]):Math.max(1,S[g]-1),t,c)}
+ logAdd(t,c);plog(t,0);if(ok){plog(t,1);G.ok++;G.stars++;if(droop)plog(t,2)}save();renderTop();
+ const full=q.tg.map(k=>`<p class="ar" lang="ar" dir="rtl">${esc(QC[q.i].ar[k])} <span aria-hidden="true">﴿${(k+1).toLocaleString('ar-EG')}﴾</span></p>`).join('');
+ $('fb').innerHTML=`<div class="fbx ${ok?'good':'try'}"><b>${ok?'Masha\'Allah! ⭐ +1':'Good try. Here it is:'}</b>${ok?'':full}<button class="cta" id="nextQ">${G.n+1<G.q.length?'Next question':'See results'}</button></div>`;
+ $('game').querySelectorAll('.opt').forEach(o=>o.disabled=true);$('nextQ').focus()}
+function endGame(){const long=Date.now()-playStart>15*60e3;
+ showGame(`<div class="end"><div class="big2">⭐ ${G.ok} / ${G.q.length}</div><h3>${G.ok===G.q.length?'Excellent! Your garden is glowing.':G.ok?'Well done. Every try makes it stronger.':'Keep going, it gets easier with practice.'}</h3>
+ <p class="txt">The Prophet ﷺ said the one who recites and finds it hard gets a double reward.</p>${long?'<p class="txt"><b>You have played for over 15 minutes. Great work, time to rest your mind.</b></p>':''}
+ <div class="row2"><button class="cta" data-again>Play again</button><button data-back>Back to garden</button></div></div>`);G=null;$('game').querySelector('[data-again]')?.focus()}
+
+// Plant flow: read 3 times, recite from memory, then it becomes a seedling (vague)
+async function startPlant(i){let k0=-1;for(let k=0;k<N[i];k++)if(!S[OFF[i]+k]){k0=k;break}
+ if(k0<0)return toast(`${NM[i]} is fully planted!`,false);
+ showGame('<p class="hint">Opening the seed packet…</p>');try{await surahText(i)}catch(e){return showGame('<p class="hint">Could not load the text.</p><button data-back>Back</button>')}
+ const q=QC[i];let n=1;while(n<3&&k0+n<N[i]&&!S[OFF[i]+k0+n]&&q.ar[k0+n].length<160&&q.ar[k0].length<160)n++;
+ PL={i,k0,n,reads:0,step:'read'};drawPlant()}
+function drawPlant(){const{i,k0,n,reads,step}=PL,q=QC[i],tr=PREF.lang!=='none'&&q[PREF.lang];
+ const ay=[...Array(n).keys()].map(x=>k0+x).map(k=>`<article class="ay">${step==='read'?`<p class="ar" lang="ar" dir="rtl">${esc(q.ar[k])} <span aria-hidden="true">﴿${(k+1).toLocaleString('ar-EG')}﴾</span></p>`:`<p class="hint">Ayah ${k+1}</p>`}${tr?`<p class="tr">${esc(tr[k])}</p>`:''}</article>`).join('');
+ const bsm=k0===0&&i!==0&&i!==8&&step==='read'?'<p class="bsm" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':'';
+ const steps=step==='read'?`<h3>Read it aloud 3 times</h3>${bsm}${ay}<div class="row2"><button class="cta" id="pRead">I read it (${reads}/3)</button></div>`
+  :step==='recite'?`<h3>Now recite from memory</h3><p class="txt">Close your eyes and recite ayat ${k0+1}${n>1?'–'+(k0+n):''}. The translation is your hint.</p>${ay}<div class="row2"><button class="cta" id="pCheck">Check myself</button></div>`
+  :`<h3>How did it go?</h3>${[...Array(n).keys()].map(x=>`<p class="ar" lang="ar" dir="rtl">${esc(q.ar[k0+x])} <span aria-hidden="true">﴿${(k0+x+1).toLocaleString('ar-EG')}﴾</span></p>`).join('')}<div class="row2"><button class="cta" id="pGot">I got it 🌱</button><button id="pMore">I need more practice</button></div>`;
+ showGame(`<div class="ghd"><span>Planting in ${esc(NM[i])}</span><span>Ayat ${k0+1}${n>1?'–'+(k0+n):''}</span></div>${steps}<div class="row2"><button data-back>Back to garden</button></div>`);
+ $('game').querySelector('.cta')?.focus({preventScroll:true})}
+
+function setMode(m){view.play=m==='play';$('play').hidden=!view.play;document.querySelector('main').hidden=view.play;$('journeySec').hidden=view.play;$('foot').hidden=view.play;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+ if(view.play){$('pHome').hidden=false;$('game').hidden=true;renderPlay()}}
+function route(){setMode(location.hash==='#play'?'play':'track')}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.mode}));
+addEventListener('hashchange',route);
+$('play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q==='water')return startGame({water:true});if(b.dataset.q==='game')return startGame();
+ if(b.dataset.q==='plant'){let s=-1;for(let i=113;i>=0;i--){const st=stage(i);if(st.m<N[i]&&st.m>0){s=i;break}}if(s<0)for(let i=113;i>=0;i--)if(stage(i).m<N[i]){s=i;break}return s>=0&&startPlant(s)}
+ if(b.dataset.p!==undefined){const i=+b.dataset.p;return stage(i).st?startGame({surah:i}):startPlant(i)}
+ if(b.dataset.pl!==undefined)return startPlant(+b.dataset.pl);
+ if(b.dataset.back!==undefined){G=null;PL=null;$('game').hidden=true;$('pHome').hidden=false;renderPlay();return}
+ if(b.dataset.again!==undefined)return startGame();
+ if(b.id==='nextQ'){G.n++;return drawQ()}
+ if(b.dataset.o!==undefined&&G){const q=G.q[G.n],ok=q.opts[+b.dataset.o][1];b.classList.add(ok?'right':'wrong');if(!ok)$('game').querySelectorAll('.opt')[q.opts.findIndex(o=>o[1])].classList.add('right');return grade(ok)}
+ if(b.dataset.ord!==undefined&&G){const q=G.q[G.n],x=+b.dataset.ord;q.picked.push(x);b.disabled=true;b.insertAdjacentHTML('afterbegin',`<kbd>${q.picked.length}</kbd>`);
+  if(q.picked.length===q.seq.length){const ok=q.picked.every((v,n)=>v===q.seq[n]);grade(ok)}return}
+ if(b.id==='pRead'){PL.reads++;if(PL.reads>=3)PL.step='recite';return drawPlant()}
+ if(b.id==='pCheck'){PL.step='check';return drawPlant()}
+ if(b.id==='pMore'){PL.step='read';PL.reads=0;return drawPlant()}
+ if(b.id==='pGot'){const t=today(),c=[0,0,0],before=done();for(let x=0;x<PL.n;x++)setA(OFF[PL.i]+PL.k0+x,1,t,c);logAdd(t,c);save();renderTop();
+  const cel=celebrate(before);showGame(`<div class="end">${plantSVG(1,false)}<h3>New seedling planted in ${esc(NM[PL.i])}!</h3><p class="txt">It will come back for watering in 2 days, in sha Allah.</p><div class="row2"><button class="cta" data-pl="${PL.i}">Plant the next ayat</button><button data-back>Back to garden</button></div></div>`);if(!cel)toast(`+${c[0]} new ayat`,false)}});
+
+if(!loadLocal())makeSample();$('banner').hidden=!sample;renderAll();route();cloud();
 }
 </script>
 </body>
